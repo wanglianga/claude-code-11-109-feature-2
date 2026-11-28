@@ -93,4 +93,41 @@ describe('工程 JSON 导出与重开', () => {
     };
     expect(() => parseImport(JSON.stringify(bad))).toThrow(/不一致/);
   });
+
+  it('折页区段随工程导出再导入完整保留（折令、图稿、标注）', () => {
+    const doc = createProject('折页往返');
+    doc.fold.artwork = { '0,0': { front: { TL: '持久角标' } } };
+    doc.fold.annotations = [
+      {
+        id: 'ann_1',
+        pieceId: '0-0',
+        layerIndexAtCreation: 3,
+        foldStepAtCreation: 4,
+        foldFingerprintAtCreation: 'fp123',
+        text: '持久标注',
+        status: 'ok',
+        createdAt: 123,
+      },
+    ];
+    const json = JSON.stringify(toExport(doc));
+    const reopened = parseImport(json);
+    expect(reopened.fold.grid).toEqual({ cols: 4, rows: 4 });
+    expect(reopened.fold.folds).toHaveLength(4);
+    expect(reopened.fold.artwork['0,0'].front!.TL).toBe('持久角标');
+    expect(reopened.fold.annotations[0].text).toBe('持久标注');
+  });
+
+  it('旧版工程 JSON（无 fold 区段）可被打开并补默认折页', () => {
+    const doc = createProject('旧版工程');
+    const { fold: _fold, ...legacy } = doc;
+    const json = JSON.stringify({
+      format: 'imposition-workbench-json',
+      schemaVersion: 1,
+      exportedAt: 0,
+      project: legacy,
+    });
+    const reopened = parseImport(json);
+    expect(reopened.fold.grid).toEqual({ cols: 4, rows: 4 });
+    expect(Array.isArray(reopened.fold.folds)).toBe(true);
+  });
 });

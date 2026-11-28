@@ -675,3 +675,280 @@ body {
     max-width: 100%;
   }
 }
+
+/* ---------- 自定义折页校样工作区 ---------- */
+.fold-workbench {
+  border-top: 3px solid #1e293b;
+  background: #e8eef6;
+  padding: 16px 20px 24px;
+}
+
+.fold-workbench__title h2 {
+  margin: 0 0 4px;
+  font-size: 17px;
+}
+
+.fold-workbench__title p {
+  margin: 0 0 12px;
+  color: var(--muted);
+  font-size: 12px;
+}
+
+.fold-workbench__grid {
+  display: grid;
+  grid-template-columns: minmax(320px, 400px) 1fr;
+  gap: 16px;
+  align-items: start;
+}
+
+.fold-protocol-note {
+  background: #fff7ed;
+  border: 1px solid #fed7aa;
+  color: #9a3412;
+  padding: 8px 12px;
+  border-radius: 8px;
+  font-size: 12px;
+}
+
+.fold-error {
+  background: var(--bad-bg);
+  color: var(--danger);
+  border-radius: 8px;
+  padding: 8px 12px;
+  margin: 8px 0;
+  font-size: 12px;
+  font-weight: 600;
+}
+
+.fold-stale-banner {
+  background: var(--warn-bg);
+  color: #92400e;
+  padding: 8px 12px;
+  border-radius: 8px;
+  margin: 8px 0;
+  font-size: 12px;
+}
+
+/* 网格与表单 */
+.fold-grid-form,
+.fold-art-form {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  margin-bottom: 8px;
+}
+
+.fold-art-coords {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 8px;
+}
+
+.fold-preset-row {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+  margin: 6px 0;
+}
+
+.fold-command-list {
+  list-style: none;
+  margin: 6px 0;
+  padding: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+}
+
+.fold-command {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  border: 1px solid var(--line);
+  border-radius: 8px;
+  padding: 5px 8px;
+  background: #f8fafc;
+  font-size: 12px;
+}
+
+.fold-command__no {
+  font-weight: 700;
+  color: var(--primary);
+  min-width: 44px;
+}
+
+.fold-command .btn--danger {
+  margin-left: auto;
+}
+
+/* 折叠示意迷你网格 */
+.fold-steps {
+  display: flex;
+  gap: 10px;
+  flex-wrap: wrap;
+  margin: 8px 0;
+}
+
+.fold-step {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 2px;
+}
+
+.fold-mini {
+  width: 88px;
+  height: auto;
+  border: 1px solid var(--line);
+  border-radius: 6px;
+  background: #fff;
+  padding: 4px;
+}
+
+.fold-step__label {
+  font-size: 11px;
+  color: var(--muted);
+}
+
+/* 层索引 + 翻看两栏 */
+.fold-work {
+  display: grid;
+  grid-template-columns: minmax(220px, 300px) 1fr;
+  gap: 14px;
+  margin-top: 8px;
+}
+
+.fold-layer-list {
+  list-style: none;
+  margin: 6px 0;
+  padding: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+  max-height: 360px;
+  overflow-y: auto;
+}
+
+.fold-layer-btn {
+  width: 100%;
+  text-align: left;
+}
+
+.fold-layer-btn--active {
+  background: var(--primary);
+  border-color: var(--primary);
+  color: #fff;
+}
+
+.fold-viewer__face {
+  max-width: 280px;
+  margin: 6px 0;
+}
+
+.fold-face {
+  width: 100%;
+  height: auto;
+  border-radius: 8px;
+}
+
+.fold-face--clickable {
+  cursor: pointer;
+}
+
+.fold-face--selected {
+  outline: 2px solid var(--primary);
+}
+
+.fold-corner-text {
+  font-size: 11px;
+  fill: #0f172a;
+  font-weight: 600;
+}
+
+.fold-center-tag {
+  font-size: 14px;
+  font-weight: 700;
+  fill: #1d4ed8;
+}
+
+.fold-center-sub {
+  font-size: 10px;
+  fill: #64748b;
+}
+
+.fold-meta {
+  font-size: 12px;
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+  margin: 6px 0;
+}
+
+.fold-corner-chip {
+  display: inline-block;
+  background: #f1f5f9;
+  border: 1px solid var(--line);
+  border-radius: 999px;
+  padding: 1px 8px;
+  margin: 2px 4px 2px 0;
+  font-size: 11px;
+}
+
+.fold-reverse {
+  background: var(--primary-soft);
+  border-radius: 8px;
+  padding: 8px 12px;
+  margin: 8px 0;
+  font-size: 12px;
+}
+
+.fold-texts ul {
+  margin: 4px 0;
+  padding-left: 18px;
+  font-size: 12px;
+}
+
+.fold-annotation {
+  border: 1px solid var(--line);
+  border-radius: 8px;
+  padding: 6px 10px;
+  margin: 6px 0;
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+  font-size: 12px;
+  background: #f8fafc;
+}
+
+.fold-annotation--source-stale {
+  border-color: #f59e0b;
+  background: var(--warn-bg);
+}
+
+.fold-stale-tag {
+  color: #92400e;
+  font-weight: 700;
+}
+
+.fold-eval {
+  margin-top: 12px;
+  border-top: 2px solid var(--line);
+  padding-top: 8px;
+}
+
+@media (max-width: 1100px) {
+  .fold-workbench__grid,
+  .fold-work {
+    grid-template-columns: 1fr;
+  }
+}
+
+.fold-toggle {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  font-size: 12px;
+  color: #334155;
+  margin: 6px 0;
+  cursor: pointer;
+}

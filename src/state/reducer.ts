@@ -1,6 +1,10 @@
 import { computeFingerprint } from '../domain/fingerprint';
 import { createPlan } from '../domain/planner';
 import type {
+  Corner,
+  FoldDirection,
+  FoldGrid,
+  FoldOrientation,
   LogicPage,
   PlanStrategy,
   ProjectDocument,
@@ -8,6 +12,18 @@ import type {
 } from '../domain/types';
 import { validatePlan } from '../domain/validate';
 import { createBlankPage, createId } from '../db/project';
+import {
+  addAnnotation,
+  addFold,
+  confirmFoldCraft,
+  ensureFoldDocument,
+  removeAnnotation,
+  removeFold,
+  resetFolds,
+  reverifyAnnotation,
+  setArtworkLabel,
+  setFoldGrid,
+} from './foldState';
 
 export type ProjectAction =
   | { type: 'load'; doc: ProjectDocument }
@@ -22,12 +38,35 @@ export type ProjectAction =
   | { type: 'setTimeLimit'; timeLimit: number | null }
   | { type: 'setStrategy'; strategy: PlanStrategy }
   | { type: 'confirmProof' }
-  | { type: 'clearRecoveryFlag' };
+  | { type: 'clearRecoveryFlag' }
+  | { type: 'foldSetGrid'; grid: FoldGrid }
+  | { type: 'foldAdd'; orientation: FoldOrientation; direction: FoldDirection }
+  | { type: 'foldRemove'; foldId: string }
+  | { type: 'foldReset' }
+  | {
+      type: 'foldSetLabel';
+      gx: number;
+      gy: number;
+      side: 'front' | 'back';
+      corner: Corner;
+      text: string;
+    }
+  | { type: 'foldAddAnnotation'; pieceId: string; text: string }
+  | { type: 'foldRemoveAnnotation'; annotationId: string }
+  | { type: 'foldReverifyAnnotation'; annotationId: string }
+  | { type: 'foldConfirm' };
 
 export interface ReducerResult {
   doc: ProjectDocument;
   /** confirmProof 被拦截时的错误信息 */
-  confirmError: string | null;
+  confirmError?: string | null;
+  /** 折页非法工艺被拦截时的错误信息（可选，默认 null） */
+  foldError?: string | null;
+}
+
+/** 折页区段变更的统一收口：只更新 fold 与 updatedAt，不动拼版 contentVersion */
+function withFold(prev: ProjectDocument, fold: ProjectDocument['fold']): ProjectDocument {
+  return { ...prev, fold, updatedAt: Date.now() };
 }
 
 function pagesInOrder(doc: ProjectDocument): LogicPage[] {
@@ -70,7 +109,10 @@ export function projectReducer(prev: ReducerResult, action: ProjectAction): Redu
   switch (action.type) {
     case 'load':
     case 'replace':
-      return { doc: withReplan(action.doc), confirmError: null };
+      return {
+        doc: withReplan({ ...action.doc, fold: ensureFoldDocument(action.doc.fold) }),
+        confirmError: null,
+      };
 
     case 'rename':
       return {
@@ -185,6 +227,72 @@ export function projectReducer(prev: ReducerResult, action: ProjectAction): Redu
 
     case 'clearRecoveryFlag':
       return { doc: { ...prev.doc, saveInProgress: false }, confirmError: null };
+
+    // ---------- 自定义折页校样（与拼版校样相互独立，不改 contentVersion） ----------
+    case 'foldSetGrid':
+      return {
+        doc: withFold(prev.doc, setFoldGrid(prev.doc.fold, action.grid)),
+        foldError: null,
+      };
+
+    case 'foldAdd': {
+      const result = addFold(prev.doc.fold, action.orientation, action.direction);
+      // 被拦截时保持原 doc 引用不变（空操作语义），只回传错误
+      if (result.error) return { ...prev, foldError: result.error };
+      return { doc: withFold(prev.doc, result.fold), foldError: null };
+    }
+
+    case 'foldRemove':
+      return {
+        doc: withFold(prev.doc, removeFold(prev.doc.fold, action.foldId)),
+        foldError: null,
+      };
+
+    case 'foldReset':
+      return {
+        doc: withFold(prev.doc, resetFolds(prev.doc.fold)),
+        foldError: null,
+      };
+
+    case 'foldSetLabel':
+      return {
+        doc: withFold(
+          prev.doc,
+          setArtworkLabel(
+            prev.doc.fold,
+            action.gx,
+            action.gy,
+            action.side,
+            action.corner,
+            action.text,
+          ),
+        ),
+        foldError: null,
+      };
+
+    case 'foldAddAnnotation': {
+      const result = addAnnotation(prev.doc.fold, action.pieceId, action.text);
+      if (result.error) return { ...prev, foldError: result.error };
+      return { doc: withFold(prev.doc, result.fold), foldError: null };
+    }
+
+    case 'foldRemoveAnnotation':
+      return {
+        doc: withFold(prev.doc, removeAnnotation(prev.doc.fold, action.annotationId)),
+        foldError: null,
+      };
+
+    case 'foldReverifyAnnotation':
+      return {
+        doc: withFold(prev.doc, reverifyAnnotation(prev.doc.fold, action.annotationId)),
+        foldError: null,
+      };
+
+    case 'foldConfirm': {
+      const result = confirmFoldCraft(prev.doc.fold);
+      if (result.error) return { ...prev, foldError: result.error };
+      return { doc: withFold(prev.doc, result.fold), foldError: null };
+    }
 
     default:
       return prev;

@@ -1,16 +1,11 @@
 import type { LogicPage, ProjectDocument, ProjectExport } from '../domain/types';
 import { createPlan } from '../domain/planner';
+import { createFoldDocument, ensureFoldDocument } from '../state/foldState';
+import { createId } from '../utils/id';
+
+export { createId };
 
 export const SCHEMA_VERSION = 1;
-
-export function createId(prefix: string): string {
-  // crypto.randomUUID 在所有现代浏览器与 jsdom 中可用
-  const rand =
-    typeof crypto !== 'undefined' && 'randomUUID' in crypto
-      ? crypto.randomUUID()
-      : `${Date.now().toString(36)}-${Math.random().toString(36).slice(2, 10)}`;
-  return `${prefix}_${rand}`;
-}
 
 /** 新建工程时的示例页：以文字和矩形构成样页 */
 export function createSamplePages(count = 18): LogicPage[] {
@@ -58,6 +53,7 @@ export function createProject(name = '未命名订单'): ProjectDocument {
     createdAt: now,
     saveInProgress: false,
     schemaVersion: SCHEMA_VERSION,
+    fold: createFoldDocument(),
   };
 }
 
@@ -107,5 +103,7 @@ export function parseImport(jsonText: string): ProjectDocument {
       incoming.proofStatus === 'confirmed'
         ? 'pending-review'
         : incoming.proofStatus ?? 'draft',
+    // 兼容旧 schema：无折页区段时补默认 4×4 折页
+    fold: ensureFoldDocument(incoming.fold),
   };
 }

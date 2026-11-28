@@ -15,6 +15,7 @@ function harness(children: ReactNode) {
   const value: ProjectContextValue = {
     doc: state.doc,
     confirmError: null,
+    foldError: null,
     isSaving: false,
     recoveryNotice: null,
     dispatch: () => undefined,
@@ -55,5 +56,24 @@ describe('应用组件树冒烟渲染', () => {
     expect(html).toContain('2+2k');
     // 背面翻转固定说明
     expect(html).toContain('翻转');
+  });
+
+  it('折页工作区渲染：4×4 四道折、16 层、求值对比与反查', () => {
+    // SSR 会在文本与表达式之间插入 <!-- -->，剥离后按纯文本断言
+    const html = renderToString(harness(<AppLayout />)).replace(/<!-- -->/g, '');
+    expect(html).toContain('自定义折页校样');
+    expect(html).toContain('折页工艺');
+    // 标准四道折命令
+    expect(html).toContain('右半折到左半');
+    expect(html).toContain('下半折到上半');
+    // 末态 16 层（层 0..15）
+    expect(html).toContain('共 16 层');
+    expect(html).toContain('层 15');
+    // 求值计数：全量 128
+    expect(html).toContain('128');
+    // 逆推反查区块
+    expect(html).toContain('从图稿点回原纸');
+    // 四角标记
+    expect(html).toContain('左上');
   });
 });

@@ -26,6 +26,8 @@ import { pagesInOrder, projectReducer, type ProjectAction } from './reducer';
 export interface ProjectContextValue {
   doc: ProjectDocument;
   confirmError: string | null;
+  /** 折页非法工艺拦截信息 */
+  foldError: string | null;
   isSaving: boolean;
   /** 启动时发现上次写入中断（保存中关页） */
   recoveryNotice: string | null;
@@ -209,7 +211,8 @@ export function ProjectProvider({ children }: { children: ReactNode }) {
   const value = useMemo<ProjectContextValue>(
     () => ({
       doc: state.doc,
-      confirmError: state.confirmError,
+      confirmError: state.confirmError ?? null,
+      foldError: state.foldError ?? null,
       isSaving,
       recoveryNotice,
       dispatch,

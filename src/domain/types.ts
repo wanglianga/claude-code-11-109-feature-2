@@ -1,5 +1,29 @@
 // 领域核心类型定义
 
+import type { FoldDocument } from './folding/types';
+
+export type {
+  ArtworkOverrides,
+  CellArtwork,
+  Corner,
+  CornerLabels,
+  EvalCounter,
+  FoldAnnotation,
+  FoldCommand,
+  FoldDirection,
+  FoldDocument,
+  FoldGrid,
+  FoldOrientation,
+  FoldPiece,
+  FoldSide,
+  FoldStack,
+  FoldState,
+  FoldStatus,
+  FoldTransform,
+  FaceTrace,
+  OccupiedRect,
+} from './folding/types';
+
 /** 一个逻辑页：拥有稳定身份，内容可编辑、顺序可调整 */
 export interface LogicPage {
   /** 稳定身份，重新排程、重开工程后保持不变 */
@@ -126,6 +150,8 @@ export interface ProjectDocument {
   /** 保存中断恢复标记：写入开始置 true，写入完成置 false */
   saveInProgress: boolean;
   schemaVersion: number;
+  /** 自定义折页校样区段（虚构网格折页协议，与拼版校样相互独立） */
+  fold: FoldDocument;
 }
 
 /** 导出的工程 JSON（可下载、可重新打开） */
